@@ -19,6 +19,12 @@ Use Wozniak's [20 Rules of Knowledge Formulation](references/20-rules.md) and Ni
 
 4. **Balanced context.** Put enough context on the front to make the recall target clear and situate it within a coherent idea. A diagram, table, or setup may be worth revisiting even when every detail is not needed to produce the answer. Keep that context relevant and proportionate to the learning objective: avoid both a bare prompt with a long explanatory back and a large reference page testing a trivial detail. If the back grows long, move necessary context to the front, narrow the target, or split the card. Judge balance by relevance and cognitive load, not by matching front and back lengths.
 
+## Anki Note IDs
+
+- `^anki-...` markers contain real Anki note IDs, not author-defined Markdown anchors. Anki creates these IDs, and the sync tool writes them back to Markdown.
+- Never invent or manually add an ID when drafting or saving a new note, including timestamps, random numbers, or placeholder IDs. Leave new notes without an `^anki-...` marker until the sync tool creates the Anki note and writes back its actual ID.
+- Preserve existing IDs when refining notes. Do not replace or remove them unless the user explicitly requests it; never generate replacement IDs yourself.
+
 ## Note Format
 
 Each `####` heading begins one note. Use one of the Basic or Cloze structures below for that note; the next `####` begins a new note.

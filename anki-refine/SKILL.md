@@ -51,6 +51,12 @@ If multiple matches exist, show the candidate file paths/headings and ask the us
 - Keep Obsidian wiki image links intact.
 - Follow the user's punctuation rule: use English half-width punctuation in all Chinese text.
 
+## Anki Note IDs
+
+- `^anki-...` markers contain real Anki note IDs, not author-defined Markdown anchors. Anki creates these IDs, and the sync tool writes them back to Markdown.
+- Never invent or manually add an ID when drafting or saving a new note, including timestamps, random numbers, or placeholder IDs. Leave new notes without an `^anki-...` marker until the sync tool creates the Anki note and writes back its actual ID.
+- Preserve existing IDs when refining notes. Do not replace or remove them unless the user explicitly requests it; never generate replacement IDs yourself.
+
 ## Applying Back
 
 Before editing, restate which file and h4 heading will be replaced. Use a scoped edit that only replaces the selected h4 block. Clear Chinese instructions meaning write back, replace, or apply are also valid apply instructions.
