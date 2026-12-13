@@ -392,6 +392,25 @@ dialog:has(.zoom) {
 .mobile {
   display: none;
 }
+.single .left,
+.single .mobile {
+  display: none;
+}
+@media (min-width: 981px) {
+  section:has(.single) {
+    max-width: 1250px;
+    margin-inline: auto;
+  }
+  .columns.single {
+    grid-template-columns: minmax(0, 1fr) clamp(255px, 25vw, 360px);
+  }
+  .single .right {
+    order: -1;
+  }
+  .single .review {
+    border-right: none;
+  }
+}
 @media (max-width: 980px) {
   .columns {
     grid-template-columns: 215px minmax(0, 1fr);

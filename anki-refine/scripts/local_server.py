@@ -92,14 +92,14 @@ class Resources:
 
 
 def view(s):
-    r = s["rounds"][-1]
     active = review.pending(s)
-    items = {item["id"]: item for item in r["items"]}
+    latest = s["rounds"][-1]["items"] if s["rounds"] else []
+    items = {item["id"]: item for item in latest}
     data = {k: s[k] for k in ("batch", "name", "rev", "common", "commonRev", "goal")}
     data.update(
-        number=r["number"],
+        number=len(s["rounds"]),
         pending=len(active),
-        cancel=not r["initial"] and all(item["state"] == "ready" for item in r["items"]),
+        cancel=bool(latest) and all(item["state"] == "ready" for item in latest),
         cards=[],
     )
     for c in s["cards"]:

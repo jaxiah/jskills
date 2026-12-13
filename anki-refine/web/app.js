@@ -8,6 +8,7 @@ const [batch, token] = session.split(".");
 const auth = { "X-Review": token };
 const labels = {
   all: "全部",
+  original: "原卡",
   review: "待审阅",
   request: "待修改",
   busy: "修改中",
@@ -66,6 +67,9 @@ async function api(action, params = {}) {
   return data;
 }
 const current = (c) => c.draft ?? c.versions.at(-1)?.text ?? c.original;
+const hasDraft = (c) => c.draft !== null || c.versions.length > 0;
+const category = (c) =>
+  c.state === "review" && !hasDraft(c) ? "original" : c.state;
 const byId = (id) => state.cards.find((c) => c.id === id);
 const op = () => crypto.randomUUID();
 const lock = (c) =>
@@ -261,7 +265,7 @@ function makeRow(c) {
     warning: el("div", "error"),
   };
   row.root.dataset.id = c.id;
-  row.comment.placeholder = "给这张卡留意见...";
+  row.comment.placeholder = "想改哪里? 不用改的卡直接略过.";
   row.comment.setAttribute("aria-label", "逐卡意见");
   row.editor.setAttribute("aria-label", "编辑完整 Markdown");
   track(row, row.comment, "comment");
@@ -342,8 +346,8 @@ function side(row, c, left) {
         button("编辑", () => {
           row.edit = true;
           row.preview = false;
-          row.contentKey = null;
-          side(row, byId(row.id), false);
+          row.last = null;
+          paint(row, byId(row.id));
           row.editor.focus();
         }),
       );
@@ -403,7 +407,7 @@ function paint(row, c) {
   row.frozen = c.frozen;
   row.info.className = "status " + (c.state === "review" ? "" : c.state);
   row.info.textContent =
-    labels[c.state] + (c.task === "ready" ? " · 待领取" : "");
+    labels[category(c)] + (c.task === "ready" ? " · 待领取" : "");
   row.warning.textContent =
     lock(c) ||
     c.error ||
@@ -414,19 +418,26 @@ function paint(row, c) {
       row.actions.append(
         button(c.keep ? "撤销保留" : "撤销通过", () => act(row, "undo")),
       );
-    else
-      row.actions.append(
-        button(
-          "✓ 通过",
-          () => act(row, "approve"),
-          "primary",
-          (!c.versions.length && c.draft === null) || Boolean(c.error),
-        ),
-        button("保留原卡", () => act(row, "keep")),
-      );
+    else {
+      if (hasDraft(c) || row.edit)
+        row.actions.append(
+          button(
+            "✓ 通过",
+            () => act(row, "approve"),
+            "primary",
+            !hasDraft(c) || Boolean(c.error),
+          ),
+        );
+      row.actions.append(button("保留原卡", () => act(row, "keep")));
+    }
   }
   row.comment.disabled = Boolean(c.keep || lock(c));
   if (row.comment.value !== c.comment) row.comment.value = c.comment;
+  row.nav.hidden = !(
+    c.versions.length ||
+    c.history.length ||
+    c.candidates.length
+  );
   row.nav.replaceChildren(
     button(
       c.candidates.length ? "查看新提案" : "历史与差异",
@@ -436,7 +447,13 @@ function paint(row, c) {
   );
   saved(row, "已保存");
   if (redraw) {
-    side(row, c, true);
+    const single = !hasDraft(c) && !row.edit;
+    const columns = row.root.querySelector(".columns");
+    columns.classList.toggle("single", single);
+    if (single) {
+      columns.classList.remove("original");
+      row.left.replaceChildren();
+    } else side(row, c, true);
     if (!editing || changed || lock(c) || c.keep) side(row, c, false);
   }
 }
@@ -446,7 +463,7 @@ function filterRows() {
   for (const c of state.cards) {
     const row = rows.get(c.id);
     const show =
-      (filter === "all" || filter === c.state) &&
+      (filter === "all" || filter === category(c)) &&
       (!$("#changed").checked || c.changed);
     row.root.hidden =
       !show && !changes(row) && !row.root.contains(document.activeElement);
@@ -465,16 +482,14 @@ function sync() {
     saved(common, "已保存");
   }
   const counts = { all: s.cards.length };
-  for (const c of s.cards) counts[c.state] = (counts[c.state] || 0) + 1;
+  for (const c of s.cards) {
+    const key = category(c);
+    counts[key] = (counts[key] || 0) + 1;
+  }
   $("#progress").textContent =
-    "第 " +
-    s.number +
-    " 轮 · 已决定 " +
-    ((counts.keep || 0) + (counts.approved || 0)) +
-    " / " +
-    counts.all +
-    " · " +
-    batch.slice(0, 6);
+    (s.number ? "第 " + s.number + " 轮" : "浏览原卡") +
+    " · 只给想改的卡留意见, 其余可略过";
+  $("#changed").parentElement.hidden = !s.number;
   $("#filters").replaceChildren(
     ...Object.entries(labels).map(([key, name]) =>
       button(
@@ -513,13 +528,7 @@ async function prepare(expand = false) {
     const rev = state.rev;
     const nodes = [
       el("h2", "", "本轮还有 " + state.pending + " 张"),
-      el(
-        "p",
-        "",
-        state.number === 1
-          ? "请回到 Codex 生成初稿."
-          : '请回到 Codex 说 "下一轮". 这里会自动显示新稿.',
-      ),
+      el("p", "", '请回到 Codex 说 "下一轮". 这里会自动显示新稿.'),
     ];
     if (state.cancel)
       nodes.push(
@@ -534,12 +543,18 @@ async function prepare(expand = false) {
   const preview = await api("scope", { expand });
   const nodes = [
     el("h2", "", "核对下一轮 · " + preview.cards.length + " 张"),
-    el("p", "", expand ? "待审阅和待修改卡" : "仅待修改卡"),
+    el(
+      "p",
+      "",
+      expand
+        ? "含未留意见的原卡和待审阅稿, 跳过已通过和保留的卡."
+        : "仅处理已留逐卡意见的卡片.",
+    ),
   ];
   if (state.common.trim())
     nodes.push(
       el("pre", "", state.common),
-      button(expand ? "恢复默认范围" : "扩大至待审阅和待修改卡", () =>
+      button(expand ? "恢复默认范围" : "扩大至所有未通过且未保留的卡", () =>
         prepare(!expand),
       ),
     );

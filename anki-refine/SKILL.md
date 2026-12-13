@@ -5,7 +5,7 @@ description: Review, diagnose, simplify, rewrite or split an existing Markdown A
 
 # Anki Refine
 
-For a single card or a correctness discussion, stay in chat. No batch or service is needed. For group revision, local review, or a pending batch round, follow [batch review](references/batch.md). Web approval selects a version. Only a separate, explicit user instruction in chat authorizes source changes.
+For a single card or a correctness discussion, stay in chat. No batch or service is needed. For group revision, local review, or a pending batch round, follow [batch review](references/batch.md). Start a batch by showing the originals in the Web UI, then stop. Selecting a set of cards only defines what the learner can browse. Generate proposals only for a learner-prepared round after their chat request. Web approval selects a version. Only a separate, explicit user instruction in chat authorizes source changes.
 
 ## Understand the existing note
 

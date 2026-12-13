@@ -70,7 +70,12 @@ class Fixture(unittest.TestCase):
     def returned(self, task, suffix="!"):
         return review.mutate(self.directory, dict(task, text=task["text"] + suffix), review.submit)
 
+    def request_all(self):
+        self.change("common", text="改写全部")
+        self.prepare(expand=True)
+
     def initial(self):
+        self.request_all()
         for task in self.claim():
             self.returned(task)
 
@@ -153,7 +158,49 @@ class Selection(Fixture):
 
 
 class Workflow(Fixture):
+    def test_browse_before_requesting_any_round(self):
+        self.assertEqual(self.info["round"], 0)
+        self.assertEqual(self.cli("context")["rounds"], [])
+        view = local_server.view(self.read())
+        self.assertEqual((view["number"], view["pending"], view["cancel"]), (0, 0, False))
+        for c in view["cards"]:
+            self.assertIsNone(c["task"])
+            self.assertEqual(c["versions"], [])
+            self.assertIsNone(c["draft"])
+            self.assertFalse(c["changed"])
+        self.assertEqual(self.cli("claim", "--op", "early")["tasks"], [])
+        with self.assertRaises(ValueError):
+            self.change("cancel", rev=self.read()["rev"])
+        with self.assertRaises(ValueError):
+            self.prepare()
+        self.change("common", text="保留代码")
+        self.assertEqual(review.scope(self.read(), False), [])
+        self.change("save", "2", draft=B + " edit", comment="简化")
+        self.assertEqual(self.claim(reclaim=True), [])
+        self.prepare()
+        self.assertTrue(local_server.view(self.read())["cancel"])
+        self.change("cancel", rev=self.read()["rev"])
+        self.assertEqual(self.claim(), [])
+        self.assertEqual(self.read()["common"], "保留代码")
+        self.prepare()
+        (task,) = self.claim()
+        self.assertEqual((task["id"], task["text"], task["comment"]), ("2", B + " edit", "简化"))
+        self.returned(task)
+        self.assertEqual([len(c["versions"]) for c in self.read()["cards"]], [0, 2, 0])
+        self.assertEqual(self.files(), self.before)
+
+    def test_first_round_works_without_editing_or_deciding_other_cards(self):
+        self.change("save", "1", comment="只改这一张")
+        self.prepare()
+        (task,) = self.claim()
+        self.assertEqual((task["id"], task["round"], task["base"]), ("1", 1, 0))
+        self.returned(task)
+        self.change("approve")
+        self.assertEqual([c["id"] for c in publish.preview(self.directory, None)["targets"]], ["1"])
+        self.assertEqual(self.files(), self.before)
+
     def test_two_rounds(self):
+        self.request_all()
         tasks = self.cli("claim", "--op", "first")["tasks"]
         self.assertEqual(tasks, self.cli("claim", "--op", "first")["tasks"])
         self.assertEqual(self.cli("claim")["tasks"], [])

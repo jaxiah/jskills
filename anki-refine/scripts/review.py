@@ -73,8 +73,6 @@ def create(base, root, request):
         cards=cards,
         rounds=[],
     )
-    # Initial proposals are ready to claim immediately.
-    prepare(state, cards, "", initial=True)
     directory.mkdir(parents=True, mode=0o700)
     with closing(sqlite3.connect(database(directory))) as db, db:
         db.executescript(
@@ -158,6 +156,8 @@ def archive(c, reason):
 
 
 def pending(s):
+    if not s["rounds"]:
+        return {}
     return {
         item["id"]: item for item in s["rounds"][-1]["items"] if item["state"] in ("ready", "busy")
     }
@@ -256,7 +256,7 @@ def preview_round(s, expand):
     return dict(cards=rows, token=digest([rows, s["commonRev"], len(s["rounds"]), expand]))
 
 
-def prepare(s, cards, common, initial=False):
+def prepare(s, cards, common):
     check(cards, "没有可处理的卡")
     items = []
     for c in cards:
@@ -275,7 +275,6 @@ def prepare(s, cards, common, initial=False):
     s["rounds"].append(
         dict(
             number=len(s["rounds"]) + 1,
-            initial=initial,
             time=now(),
             common=common,
             commonRev=s["commonRev"],
@@ -299,12 +298,10 @@ def decide(s, p):
         prepare(s, scope(s, expand), s["common"])
         return
     if action == "cancel":
+        check(p["rev"] == s["rev"] and pending(s), "没有可取消的轮次或清单已变化")
         r = s["rounds"][-1]
         check(
-            p["rev"] == s["rev"]
-            and pending(s)
-            and not r["initial"]
-            and all(i["state"] == "ready" for i in r["items"]),
+            all(i["state"] == "ready" for i in r["items"]),
             "已领取或清单已变更",
         )
         for item in r["items"]:
@@ -357,7 +354,6 @@ def decide(s, p):
 
 
 def claim(s, ids=None, reclaim=False):
-    r = s["rounds"][-1]
     tasks, skipped = [], []
     for key, item in pending(s).items():
         if ids and key not in ids:
@@ -369,6 +365,7 @@ def claim(s, ids=None, reclaim=False):
             item["state"] = "stale"
             skipped.append(key)
             continue
+        r = s["rounds"][-1]
         item.update(state="busy", ticket=uid())
         tasks.append(
             dict(
