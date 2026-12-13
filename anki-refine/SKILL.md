@@ -13,9 +13,14 @@ Treat each new anchor as a fresh read-only request. Locate the exact standalone 
 
 Read the full H4 and its immediate context. It ends **before the next H1, H2, H3 or H4**, or at EOF. Treat headings and separators inside code as literal. Keep H5 and deeper subsections inside the note. Preserve the source version for comparison at write-back.
 
-- Identify what the learner originally wanted to recall and what makes review difficult now. Distinguish a weak question, missing context, a lost reasoning step, excess detail and a mistaken premise. Check the relevant original discussion or nearby cards when the connection matters.
+- Recover why the learner saved this card. Look for a prediction they once made, the limit of a useful analogy, or the step that changed their mind. Use the original wording, comments and hand edits as evidence. Consult the linked discussion or nearby cards when needed. Leave uncertain personal history unstated. Check what makes review difficult now, such as an unclear question, a missing premise, a skipped inference, excess detail or a mistaken premise.
+- Distinguish a wording request from a correction to your understanding of the target. If the learner says the common principle got lost, reorganize the explanation around it. A sentence added at the end may leave the original emphasis intact. See [revision examples](references/revisions.md) for an analogy and a shared quote.
 - Honor the requested scope. If the question expresses their original confusion, preserve it. A back-only change leaves the entire front intact. If they ask about a concept or their own edit, answer that question first. When the target itself is misleading, explain why and discuss reframing or retiring the card. Never suspend or delete it on that basis alone.
 - Use `ankify` for design and format. Keep the intended idea visible in the question and retain the example that makes it concrete. A description of an old coding mistake may need the actual faulty lines. Preserve useful quotes, analogies, notation, wiki embeds and sizes. Respect the chosen side for each figure. Put needed givens on the front and answer-revealing material on the back unless the learner chose otherwise.
+
+## Reread the proposal
+
+Before showing or submitting a revision, read the complete assembled card yourself as if you had forgotten the conversation. For Basic, does the opening of the back answer the H4? For Cloze, does each hidden part make sense with only the visible cues? Can you follow the reasoning from the front through each example, quote or figure to the intended conclusion? Repair missing links, abrupt shifts and repetition within the requested scope. Preserve verbatim material when requested. Keep this pass private and lightweight, with no extra review role or approval step.
 
 ## Iterate in chat
 

@@ -12,7 +12,7 @@ Use Wozniak's [20 rules](references/20-rules.md) and [Nielsen's heuristics](refe
 ## Design the recall task
 
 - Identify what the learner should be able to say, distinguish, predict or implement before turning the card over. Start from their original confusion, the mistaken prediction, or the step that made it click. If they already named the target, use it.
-- Make the question ask for that understanding. If two code snippets illustrate assignment semantics, ask when later statements see a new value and use the snippets to make the distinction concrete. Ask for exact outputs or a full implementation when that is the skill being practiced.
+- Decide whether the example is itself the task or helps the learner recall a principle. For a concept, ask about the relationship in the example and explain what carries over if the names or numbers change. For a calculation or implementation, ask for the result or working solution the learner wants to practice.
 - Keep one independently assessable target per card. A relationship can be one target, even if explaining it takes several steps. In a series, keep different angles that expose different mistakes. Avoid multiplying cards just by changing variable names or examples.
 
 ## Front
@@ -23,11 +23,13 @@ Keep the smallest example that recreates the decision. A waveform, quote, wrong 
 
 ## Back and review cost
 
-Start a Basic back with the answer the learner can use to judge their recall. For a simple fact, one or two sentences usually suffice. For a mechanism, give the decisive causal link. For an implementation, show the requested working solution.
+Open a Basic back with a complete answer to the main question. Read the H4 and the opening together. If the heading asks whether two things must differ and the front ends by asking whether they can be the same, a bare yes or no is ambiguous. Name the subject and decisive condition. For a mechanism, give the causal link. For an implementation, show the requested working solution.
 
-Then, where helpful, preserve the shortest path back to understanding. A worked transition, intermediate equation, familiar analogy, diagram or code snippet can explain why the answer follows. The learner need not reproduce this support verbatim. Introduce symbols before using them. Prefer their familiar terms and diagrams when the connection to earlier knowledge matters. Use bold sparingly, only when it helps locate the key distinction.
+Keep the shortest explanation that restores understanding. If a step made the idea click, preserve it even when it takes several sentences. They need not reproduce this support verbatim. Prefer familiar terms and use bold sparingly for a genuinely useful distinction.
 
-Before presenting, check both sides:
+Write in the order a returning reader can follow. Introduce a symbol, time reference or change of viewpoint where the reader first needs it. When a figure or snippet carries a step of the argument, point to the feature that explains the result. For a comparison, it often helps to establish what stays the same, then show where the two cases diverge and why that matters. See [worked examples](references/explanations.md) for a mismatched answer and a missing step in reading a waveform.
+
+Reread the finished card on its own, without relying on the surrounding discussion.
 
 - Can the learner tell what to answer quickly, and check that answer without reading the entire explanation?
 - If they forgot why, does the crucial step still make sense? For example, show which old enable a counter reads on the carry edge, then the next edge if needed to explain the delay.
