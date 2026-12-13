@@ -1,23 +1,40 @@
 ---
 name: ankify
-description: Transform knowledge into atomic, unambiguous Anki notes following Michael Nielsen and Piotr Wozniak's principles. Use when creating high-quality learning material for SRS.
+description: Draft new Anki notes from learning discussions, source material, examples or screenshots. Use for recall-target selection, question design, and Basic or Cloze Markdown formatting, including when rewriting a card with anki-refine.
 ---
 
 # Ankify
 
-Generate high-quality Anki cards (notes) optimized for long-term retention.
+Follow the learner's selection and the project's rules for what merits review. Draft complete notes in chat first. Write only the version and destination the user authorizes. Leave publishing to an explicit sync request.
 
-## Core Rules
+Use Wozniak's [20 rules](references/20-rules.md) and [Nielsen's heuristics](references/augmenting-long-term-memory.md) as defaults. Minimize what must be actively recalled while preserving the cues and reasoning needed to recover an understanding the learner has already reached.
 
-Use Wozniak's [20 Rules of Knowledge Formulation](references/20-rules.md) and Nielsen's [Augmenting Long-term Memory](references/augmenting-long-term-memory.md) as card-design defaults, especially the minimum information principle. Adapt these heuristics to the learner's goals, current understanding, and explicit preferences; the Note Format below remains a structural requirement. Most cards should be quick to answer, not mini-explanations. Keep the recall target small without imposing a fixed front/back length ratio.
+## Design the recall task
 
-1. **One recall target per card.** Before drafting, identify the single fact, distinction, or missing link the card tests. If the target cannot be stated in one sentence, narrow the prompt or split the card. For source lists, reduce each point to its smallest useful recall target.
+- Identify what the learner should be able to say, distinguish, predict or implement before turning the card over. Start from their original confusion, the mistaken prediction, or the step that made it click. If they already named the target, use it.
+- Make the question ask for that understanding. If two code snippets illustrate assignment semantics, ask when later statements see a new value and use the snippets to make the distinction concrete. Ask for exact outputs or a full implementation when that is the skill being practiced.
+- Keep one independently assessable target per card. A relationship can be one target, even if explaining it takes several steps. In a series, keep different angles that expose different mistakes. Avoid multiplying cards just by changing variable names or examples.
 
-2. **Independent recall and unambiguous prompts.** Assume the learner encounters this card alone months later, without the conversation, source note, neighboring cards, or their original order. Include the minimum context needed to identify the situation and intended question. Do not silently treat conversation-specific facts, examples, or definitions as known prerequisites. In the back, introduce any additional symbols, referents, or assumptions before using them. Before presenting a card, read it in isolation and check that both the question and the explanation remain understandable. Ordinary subject prerequisites need not be retaught.
+## Front
 
-3. **Shortest sufficient answer.** For Basic cards, the back should fully satisfy the prompt, preferably in 1-2 sentences. For Cloze cards, the deleted text is the recalled answer; any answer-side supplement should clarify it rather than add an unrelated target. Do not add recaps, tradeoffs, adjacent background, or "why this matters" unless the prompt asks for them. Use mnemonics when they directly support recall, not as unrelated answer padding.
+Read the prompt in isolation as if months had passed. Preserve a personal question, including a yes/no question, when it brings back the learner's actual doubt. State the assumptions, initial values or model needed to answer. Do not rely on a deck name, an adjacent card or the exercise number.
 
-4. **Balanced context.** Put enough context on the front to make the recall target clear and situate it within a coherent idea. A diagram, table, or setup may be worth revisiting even when every detail is not needed to produce the answer. Keep that context relevant and proportionate to the learning objective: avoid both a bare prompt with a long explanatory back and a large reference page testing a trivial detail. If the back grows long, move necessary context to the front, narrow the target, or split the card. Judge balance by relevance and cognitive load, not by matching front and back lengths.
+Keep the smallest example that recreates the decision. A waveform, quote, wrong line of code or diagram may be essential. Give a cue to the disputed choice without resolving it. For example, if the learner must identify the reset type, show the behavior without naming the type. Avoid adding tasks solely to force the learner to reproduce the notation used on the back.
+
+## Back and review cost
+
+Start a Basic back with the answer the learner can use to judge their recall. For a simple fact, one or two sentences usually suffice. For a mechanism, give the decisive causal link. For an implementation, show the requested working solution.
+
+Then, where helpful, preserve the shortest path back to understanding. A worked transition, intermediate equation, familiar analogy, diagram or code snippet can explain why the answer follows. The learner need not reproduce this support verbatim. Introduce symbols before using them. Prefer their familiar terms and diagrams when the connection to earlier knowledge matters. Use bold sparingly, only when it helps locate the key distinction.
+
+Before presenting, check both sides:
+
+- Can the learner tell what to answer quickly, and check that answer without reading the entire explanation?
+- If they forgot why, does the crucial step still make sense? For example, show which old enable a counter reads on the carry edge, then the next edge if needed to explain the delay.
+- Cut repeated explanations, incidental precision, extra exercises and background. Keep long derivations and alternative solutions in the source. Avoid shifting excess prose to the front or compressing it into a dense sentence.
+- If the essential material is still costly to review, narrow the question or propose a split only where each part earns its own review. Preserve explicitly requested code, figures and wording. Flag a significant remaining review cost briefly.
+
+For Cloze, judge each generated card separately. An overview can keep a shared diagram and narrative visible while each deletion tests one relationship. Check what the remaining text and images reveal, respecting the learner's choice of cues. Reserve Back Extra for useful elaboration.
 
 ## Anki Note IDs
 
@@ -27,12 +44,12 @@ Use Wozniak's [20 Rules of Knowledge Formulation](references/20-rules.md) and Ni
 
 ## Note Format
 
-Each `####` heading begins one note. Use one of the Basic or Cloze structures below for that note; the next `####` begins a new note.
+Each `####` heading begins one note. Use one of the Basic or Cloze structures below for that note; the note ends before the next Markdown heading of level 1-4 or at EOF. Heading-like lines in code blocks are literal.
 
 ### Shared Rules
 
 - Never use `---` to separate notes. Separate consecutive notes with blank lines.
-- Use at most one `---` within a note. When present, leave exactly one blank line before and after it, and put nonempty content after it. Never end a note or file with `---`.
+- Use at most one `---` separator within a note, outside code blocks. When present, leave exactly one blank line before and after it, and put nonempty content after it. Never end a note or file with `---`.
 - Do not add labels or metadata fields merely to restate which content is the front or back.
 
 ### Basic

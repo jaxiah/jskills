@@ -1,68 +1,37 @@
 ---
 name: anki-refine
-description: Refine Obsidian Markdown h4 blocks that represent Anki notes, located by ^anki-... anchor or h4 heading. Use when the user asks to refine, shorten, rewrite, split, review, or apply changes to an Anki note block identified by an anchor or h4 heading.
+description: Review, diagnose, simplify, rewrite or split an existing Markdown Anki note identified by ^anki-... or an H4 heading. Use for iterative proposals and explicitly approved, scoped write-back.
 ---
 
 # Anki Refine
 
-Refine Obsidian Markdown h4 blocks that represent Anki notes.
+## Understand the existing note
 
-## Core Workflow
+Treat each new anchor as a fresh read-only request. Locate the exact standalone ID or full H4 heading with literal search. Start with the named or most likely file, then the likely folder, then the vault. Verify the match is note metadata or a real heading, not a quoted reference or code sample. If ambiguous, show the candidates and resolve the choice before writing.
 
-1. Treat the Obsidian h4 block as the source of truth for the Anki note.
-2. Locate the Anki note block by either the supplied `^anki-...` anchor or the supplied h4 heading text.
-3. By default, do not write files. First provide the refined note in the chat for review.
-4. Iterate in chat until the user approves the exact wording.
-5. Only write back when the user explicitly gives a clear apply instruction, such as `apply` or `write back`.
-6. When in doubt, treat the request as review/proposal-only. Never infer writeback permission from the fact that the user supplied exact replacement text.
-7. When applying, replace only the matched h4 block. Do not modify unrelated notes.
+Read the full H4 and its immediate context. It ends **before the next H1, H2, H3 or H4**, or at EOF. Treat headings and separators inside code as literal. Keep H5 and deeper subsections inside the note. Preserve the source version for comparison at write-back.
 
-When rewriting note content, use the `ankify` skill for card quality and note format. This skill controls locating, chat review, and scoped write-back.
+- Identify what the learner originally wanted to recall and what makes review difficult now. Distinguish a weak question, missing context, a lost reasoning step, excess detail and a mistaken premise. Check the relevant original discussion or nearby cards when the connection matters.
+- Honor the requested scope. If the question expresses their original confusion, preserve it. A back-only change leaves the entire front intact. If they ask about a concept or their own edit, answer that question first. When the target itself is misleading, explain why and discuss reframing or retiring the card. Never suspend or delete it on that basis alone.
+- Use `ankify` for design and format. Keep the intended idea visible in the question and retain the example that makes it concrete. A description of an old coding mistake may need the actual faulty lines. Preserve useful quotes, analogies, notation, wiki embeds and sizes. Respect the chosen side for each figure. Put needed givens on the front and answer-revealing material on the back unless the learner chose otherwise.
 
-## Locating the Note
+## Iterate in chat
 
-Preferred locators:
+Give the **complete revised note** on the first proposal and after each requested revision, unless the user asks for a fragment or discussion only. Include the H4, original ID if present, context, separator where appropriate, answer, code and embeds. Say what the target is when requested or when it changes. Keep earlier agreed details and incorporate the latest correction in the same proposal.
 
-- `^anki-...` anchor: globally unique and most reliable.
-- `#### ...` h4 heading text: acceptable when the user provides the exact heading and it is unique in the vault.
+A request to inspect, a suggested replacement or agreement with an idea is not write permission. A clear instruction such as `落盘` or `apply` authorizes only the identified note(s) and reviewed version, including any explicit final changes. Treat approval to replace one card and draft another separately. For a split, preserve the original ID on the continuing note and leave new notes without IDs. Never invent an ID.
 
-Prefer the narrowest known Markdown file scope. If the user names a `.md` file, the recent context clearly identifies the note file, or a nearby note was just edited in the same file, run `rg` directly against that `.md` file first. Do not start with a vault-wide search unless the target file is unknown.
+## Write back
 
-Use literal search for an anchor:
+For ordinary anchored notes use the bundled [note.py](scripts/note.py) with Python 3.9+ (standard library only). Resolve the script relative to this skill. Supply the full standalone anchor in quotes. Run `read` during proposal preparation and keep its `sha256`. Example commands use PowerShell variables:
 
 ```powershell
-rg -n "\^anki-123" "path/to/note.md"
+python $script read $file $anchor
+python $script replace $file $anchor --expect $proposalHash --input $approvedUtf8File
 ```
 
-Use literal search for a h4 heading:
+The second command requires approval. Supply exactly the accepted Markdown H4, without chat wrappers, via a UTF-8 file or raw UTF-8 stdin. The helper returns JSON with the file, heading line, note hash and Markdown. It preserves surrounding bytes and checks the ID and version. If the source note changed, compare the user's edits and reconcile the proposal before applying. Never bypass a conflict by refreshing the hash blindly.
 
-```powershell
-rg -n -F "#### exact heading text" "path/to/note.md"
-```
+The helper supports ordinary top-level ATX headings, fenced code and one existing ID directly below the H4, allowing blank lines. For unanchored notes, splits, unusual Markdown (e.g. Setext headings or nested containers), or unavailable Python, inspect the actual boundaries and use a scoped edit with the same version and ID checks. Resolve a rejected or ambiguous match before attempting another edit.
 
-If the `.md` file is unknown, then search the smallest likely folder first, such as `ddca/`, before falling back to `.`.
-
-After finding the target, read the full h4 block: from the matched `#### ` heading through the line before the next `#### ` heading, or EOF. If locating by h4 heading, confirm the full heading line is an exact match before applying. If locating by anchor, first find the preceding `#### ` heading. Preserve the anchor line unless the user explicitly asks to remove it.
-
-If multiple matches exist, show the candidate file paths/headings and ask the user which one to use. Do not write back unless the source h4 block is uniquely identified.
-
-## Local Editing Conventions
-
-- Keep Obsidian wiki image links intact.
-- Follow the user's punctuation rule: use English half-width punctuation in all Chinese text.
-
-## Anki Note IDs
-
-- `^anki-...` markers contain real Anki note IDs, not author-defined Markdown anchors. Anki creates these IDs, and the sync tool writes them back to Markdown.
-- Never invent or manually add an ID when drafting or saving a new note, including timestamps, random numbers, or placeholder IDs. Leave new notes without an `^anki-...` marker until the sync tool creates the Anki note and writes back its actual ID.
-- Preserve existing IDs when refining notes. Do not replace or remove them unless the user explicitly requests it; never generate replacement IDs yourself.
-
-## Applying Back
-
-Before editing, restate which file and h4 heading will be replaced. Use a scoped edit that only replaces the selected h4 block. Clear Chinese instructions meaning write back, replace, or apply are also valid apply instructions.
-
-After editing:
-
-- If the original block had an anchor, check that it still exists.
-- Check that no Chinese full-width punctuation was introduced.
-- Briefly report the changed file and heading.
+Identify the file and H4 before editing. Follow local formatting rules, including English half-width punctuation in Chinese. Check the actual change against the approved version, verify anchor uniqueness, affected links and embeds, and confirm adjacent content is intact. Report the file and heading briefly. Only proceed to `anki-sync` when publishing was requested.
