@@ -1,9 +1,11 @@
 ---
 name: anki-refine
-description: Review, diagnose, simplify, rewrite or split an existing Markdown Anki note identified by ^anki-... or an H4 heading. Use for iterative proposals and explicitly approved, scoped write-back.
+description: Review, diagnose, simplify, rewrite or split an existing Markdown Anki note identified by ^anki-... or an H4 heading. Use for single-note discussion, a local batch review of related cards, resuming a batch or 下一轮, and explicitly approved, scoped write-back.
 ---
 
 # Anki Refine
+
+For a single card or a correctness discussion, stay in chat. No batch or service is needed. For group revision, local review, or a pending batch round, follow [batch review](references/batch.md). Web approval selects a version. Only a separate, explicit user instruction in chat authorizes source changes.
 
 ## Understand the existing note
 

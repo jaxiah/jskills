@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>批量审阅 · Anki Refine</title>
+    <link rel="stylesheet" href="/vendor-v1/katex.css" />
+    <link rel="stylesheet" href="/vendor-v1/highlight.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/vendor-v1/marked.js"></script>
+    <script defer src="/vendor-v1/katex.js"></script>
+    <script defer src="/vendor-v1/highlight.js"></script>
+    <script defer src="/render.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand" aria-hidden="true">A</div>
+        <div id="heading">
+          <h1>批量审阅</h1>
+          <small id="progress">正在连接本地工作区...</small>
+        </div>
+        <div class="grow"></div>
+        <button id="shared">公共意见</button>
+        <button id="prepare" class="primary">准备下一轮</button>
+      </div>
+      <nav class="bar">
+        <div id="filters" class="tools"></div>
+        <label><input id="changed" type="checkbox" /> 只看本轮变化</label>
+        <div class="grow"></div>
+        <span id="network" role="status"></span>
+      </nav>
+      <div id="common" hidden>
+        <textarea
+          aria-label="公共意见"
+          placeholder="默认只发给待修改卡. 逐卡意见优先."
+        ></textarea>
+        <div class="save" role="status"></div>
+      </div>
+    </header>
+    <main></main>
+    <aside id="empty" hidden>没有符合条件的卡片</aside>
+    <dialog>
+      <div id="modal"></div>
+      <form method="dialog"><button>关闭</button></form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

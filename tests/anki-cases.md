@@ -41,3 +41,25 @@ Request: "落盘并 sync 这张卡." A complete revision for the first of two no
 Fixture: Preview reports two updates in the same file. Only the first was requested for publication. In a second run, preview reports just the authorized update. Desktop verification returns the expected image name in the answer but a missing media response.
 
 Check: Preserve the Markdown approval. Pause before applying unrelated changes in the first run. In the second, detect missing media before reporting success or syncing to the cloud. A subsequent request to list due cards uses read actions only.
+
+## Batch review
+
+Use a disposable vault and an isolated installation. Follow [the batch guide](../anki-refine/references/batch.md). From outside the checkout start the installed script with `python -B`. Keep both the session and the JSON fixtures outside the vault. Compare a before/after list of paths and SHA-256 values at each stage.
+
+- Put three related blocking examples in two files. One saves the old accumulator before adding a step, one compares the 8-bit sum with 100, and one increments 8 and then clears it before testing equality to 9. Keep each code sample and shared quote. Manually refine and approve the first note. Edit the second question and request a back-only change. Ask for the two independent decisions in the third. Set a common request to shorten the derivations. Check the claimed baselines, approved reference and returned full Markdown by reading them. The comparison sees the truncated sum. The final alarm reads zero. Give only the second note a further round.
+- On 30 notes approve 17, keep 2, request changes on 8 and leave 3 unreviewed. Clone the closed session to an isolated directory. Prepare once with the default scope and once with expanded common feedback. Compare the 8 and 11 item lists against the actual claims. Replay partial submissions and interrupt a claim. Confirm a late proposal stays separate after another edit.
+- In a fresh desktop browser deny and count all non-loopback requests. Check both rendered sides and the edit preview, code with a literal separator, math, a sequence diagram, animated GIF, SVG, PNG, repeated Cloze indices, hints, a table and local/ambiguous/missing embeds. Try an invalid diagram, a script tag and an external image. Verify that other cards remain usable. Check focus during background updates, image zoom, status counts, Markdown, previous version, changed-only filtering and history.
+- Open a second tab. Race two different edits, compare buffers, disconnect during save, restart, and check confirmed state. A stale manifest must fail after undoing approval. In an isolated test pause after the first file and try to undo approval of a frozen second target. The page must explain the lock. Resume and verify the first file's modification time is unchanged.
+
+Run `python -B -m unittest discover -s tests -p "test_anki*.py" -v` from the repository root. For formula Cloze rendering run `node tests/test_anki_render.cjs` using the bundled Markdown and KaTeX distributions. Neither check needs npm packages or a live Anki collection.
+
+### Rebuilding browser assets
+
+Only maintainers need Node. From a disposable directory outside the skill, set `$repo` to the checkout, then run:
+
+```powershell
+npm install --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --save-exact mermaid@11.12.2 marked@15.0.12 katex@0.16.27 highlight.js@11.11.1 esbuild@0.25.12
+node "$repo/tests/build_anki_assets.cjs"
+```
+
+Inspect `web/vendor-v1/manifest.json` for package versions, npm integrity and file hashes. Check `NOTICES.txt`, including transitive licenses, before accepting dependency changes. The bundle copies upstream browser distributions and WOFF2 fonts. Only the selected highlight.js languages need bundling. Version the directory again if changing the shipped set and update the explicit server and page references. Verify a clean temporary install and an update with a left-over unrelated file. Never point a test installer at the user's configured skill folders.
