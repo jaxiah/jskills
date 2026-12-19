@@ -67,7 +67,7 @@ Optional: comparison table, edge-case note, "why not X?" callout.
 
 ---
 
-## Output 2 — Tour JSON (`<name>.tour.json`)
+## Output 2 — Tour JSON (`<name>.tour`)
 
 ### Format
 
@@ -122,9 +122,9 @@ Optional: comparison table, edge-case note, "why not X?" callout.
 2. **Explore the codebase**: read relevant files, find exact line numbers
 3. **Identify the narrative**: structure around _questions the reader has_, not file names
 4. **Draft the steps**: decide the ordered list of (file, line) waypoints
-5. **Write both files simultaneously**: prose for `.md`, description strings for `.json`
+5. **Write both files simultaneously**: prose for `.md`, description strings for `.tour`
 6. **Verify all line numbers**: grep or read each file to confirm accuracy before writing
-7. **Output**: place both files next to each other — `<name>.md` and `<name>.json`, same basename, no suffix variation
+7. **Output**: place both files next to each other — `<name>.md` and `<name>.tour`, same basename, no suffix variation
 
 ---
 
@@ -134,7 +134,7 @@ Bundled at `codetour.lua` in this skill's directory. Copy it into your Neovim co
 
 ```
 :TourLoad                   — auto-detect <stem>.tour from current .md buffer
-:TourLoad path/to/t.json    — explicit load
+:TourLoad path/to/t.tour    — explicit load
 ]q / [q                     — next / prev step (existing quickfix keymaps)
 Enter on qf line            — jump to any step directly
 :cc N                       — jump to step N by number
@@ -158,7 +158,7 @@ Navigation is driven by the standard quickfix machinery. `]q`/`[q` move through 
 
 ## Quality rules
 
-- Every `file:line` (in both `.md` and `.json`) must be **accurate** — verify by reading the file before writing, never estimate.
+- Every `file:line` (in both `.md` and `.tour`) must be **accurate** — verify by reading the file before writing, never estimate.
 - Step descriptions must explain **why**, not just restate what the code does.
 - Keep inline snippets in `.md` **minimal** — only lines needed to understand the point.
 - Sections / steps should answer **questions the reader has**, not mirror file structure.

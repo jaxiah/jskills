@@ -1,6 +1,6 @@
 ---
 name: code-kata
-description: Anki-driven code kata workflow for building procedural programming skills through spaced repetition. Use when the user invokes /code-kata new, /code-kata start, or /code-kata done to manage coding practice sessions.
+description: Anki-driven code kata workflow for building procedural programming skills through spaced repetition. Use when the user invokes /code-kata new, /code-kata list, /code-kata start, or /code-kata done to manage coding practice sessions.
 ---
 
 # Code-Kata Skill
@@ -32,7 +32,7 @@ code_katas/
    - What topic / direction are you currently studying?
    - Micro-Kata (~5 min, one tricky logic block) or Full-Kata (~15–20 min, complete implementation)?
 
-2. Generate `code_katas/<kata-name>/kata.md` in **ankify Context-Extended format**, with a fixed frontmatter block at the top:
+2. Generate `code_katas/<kata-name>/kata.md` in **ankify Basic format (with front-side context)**, with a fixed frontmatter block at the top:
 
 ```markdown
 ---
@@ -121,7 +121,7 @@ matmul-tiled     1          2026-03-28     —
 1. Verify `code_katas/<name>/` exists with `kata.md` and `scaffold/`.
 2. Create `code_katas/<name>/YYYY-MM-DD/` (today's date).
 3. Copy all files from `scaffold/` into the new dated directory.
-4. **Get the current time by running `date +%H:%M`** before writing anything. Never guess or approximate the time. Append a new row to the Sessions table in `sessions.md` with today's date and the retrieved start time. Leave End, Duration, Score, Notes blank:
+4. **Get the current local time from the OS clock** (e.g., `Get-Date -Format 'HH:mm'` in PowerShell or `date +%H:%M` in POSIX shells) before writing anything. Never guess or approximate the time. Append a new row to the Sessions table in `sessions.md` with today's date and the retrieved start time. Leave End, Duration, Score, Notes blank:
    ```
    | 2026-03-23 | 14:32 | — | — | — | — |
    ```
@@ -135,7 +135,7 @@ matmul-tiled     1          2026-03-28     —
 
 **Steps:**
 
-1. **Record end time.** **Get the current time by running `date +%H:%M`** before writing anything. Never guess or approximate the time. Fill in End, Duration, and Score for today's row in `sessions.md`.
+1. **Record end time.** **Get the current local time from the OS clock** (e.g., `Get-Date -Format 'HH:mm'` in PowerShell or `date +%H:%M` in POSIX shells) before writing anything. Never guess or approximate the time. Fill in End, Duration, and Score for today's row in `sessions.md`.
 
 2. **Compile and run.**
    - `cd` into `code_katas/<name>/YYYY-MM-DD/` and build with the scaffold's build system.

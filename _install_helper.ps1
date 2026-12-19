@@ -17,18 +17,23 @@ if (-not $targets) {
     exit 1
 }
 
-$dirs = Get-ChildItem $jskills -Directory | Where-Object { $_.Name -notlike '.*' }
+$dirs = Get-ChildItem $jskills -Directory |
+    Where-Object { $_.Name -notlike '.*' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md')) }
 
 foreach ($target in $targets) {
     New-Item -ItemType Directory -Force -Path $target | Out-Null
     Write-Host "`n-> $target"
     foreach ($dir in $dirs) {
         $dest = Join-Path $target $dir.Name
-        if (Test-Path $dest) {
-            Copy-Item -Path (Join-Path $dir.FullName '*') -Destination $dest -Recurse -Force
+        $existed = Test-Path -LiteralPath $dest
+        robocopy $dir.FullName $dest /E /XD __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) {
+            Write-Error "Failed to install $($dir.Name) to $dest (robocopy exit $LASTEXITCODE)"
+            exit 1
+        }
+        if ($existed) {
             Write-Host "UPDATE  $($dir.Name)"
         } else {
-            Copy-Item -LiteralPath $dir.FullName -Destination $dest -Recurse
             Write-Host "COPY    $($dir.Name)"
         }
     }

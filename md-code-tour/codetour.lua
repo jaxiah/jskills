@@ -1,9 +1,9 @@
 -- lua/codetour.lua
--- Code Tour: navigate a codebase step-by-step via .tour.json files.
+-- Code Tour: navigate a codebase step-by-step via .tour files (JSON format).
 --
 -- Workflow:
---   :TourLoad                  — auto-detect <stem>.tour.json next to current .md buffer
---   :TourLoad path/to/t.json   — load explicitly
+--   :TourLoad                  — auto-detect <stem>.tour next to current .md buffer
+--   :TourLoad path/to/t.tour   — load explicitly
 --   ]q / [q (existing)         — quickfix next/prev; auto-updates description panel
 --   Enter on qf line           — also updates description panel
 --   :cc N                      — jump to step N directly
@@ -337,7 +337,7 @@ vim.api.nvim_create_user_command('TourLoad', function(opts)
 end, {
   nargs = '?',
   complete = 'file',
-  desc = 'Load .tour.json (no arg = auto-detect from current .md buffer)',
+  desc = 'Load .tour (no arg = auto-detect from current .md buffer)',
 })
 
 return M
